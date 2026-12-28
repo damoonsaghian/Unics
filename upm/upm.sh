@@ -1,19 +1,43 @@
 #!/usr/bin/env sh
 set -e
 
-# notifications: error, update process, update finished
+# upm add cports <pkg-name> ...: apk add <pkg-name> ...
+# upm add <dir-path> <pkg-name> ...
+# upm add <gnunet-namespace> <pkg-name>: if no binary is available, download source and build it
+
+# cd <pkg-dir>
+
+# $gnns: <pkg-dir>/../.gnunet (if empty set $gnns to <pkg-dir>)
+# package name: <pkg-name>/0.upm or <pkg-name>.upm
+# package version: cat .data/pkg | head -n 1
+# package decription: cat .data/pkg | head -n 2
+# license: cat .data/license | head -n 1
 
 # inhibit suspend/shutdown during operations
 # https://systemd.io/INHIBITOR_LOCKS/
+# 
+# notifications: error, update process, update finished
 
-# packages from unofficial sources will be installed to /usr/local
-# and their executables are sandboxed using bubblewrap
+# atomic updates
+# create a BTRFS subvolume for new /usr
+# create a new sdboot entry file with new kernel and initramfs and usrflags=
+
+# before updating a package, remove its files
+# if during the installation of a package, it encounters a file that already exists, exit with error
+
+# <gnunet-namespace>/projects/
+# <gnunet-namespace>/unics-packages/
+# <gnunet-namespace>/unics-packages/<pkg-name>/src/
+# <gnunet-namespace>/unics-packages/<pkg-name>/<arch>/ (arch: riscv64, aarch64, x86_64, or any)
+
+# for packages from unofficial sources create sandboxed executable using bubblewrap
 # https://wiki.archlinux.org/title/Bubblewrap
 # https://bxt.rs/blog/easy-sandboxing-on-linux-with-bubblewrap/
 # https://sloonz.github.io/posts/sandboxing-2/
 
-# https://github.com/chimera-linux/cports/blob/master/Usage.md
-# https://github.com/chimera-linux/cports/blob/master/Packaging.md
+# if upm is not run as root,the executable files wil be run using helper scripts which:
+# use bwrap
+# update the package daily
 
 # clang cross'compilation
 # bootstraping and cross compilation
@@ -28,10 +52,6 @@ set -e
 
 # if gn_namespace is revoked try the alternative ones from .data/gnunet/$gn_namespace
 # also print a warning
-
-# atomic updates
-# create a BTRFS subvolume for new /usr
-# create a new sdboot entry file with new kernel and initramfs and usrflags=
 
 # reproducible builds
 # during building, a .bdep file will be created that contains all the build dependencies and their versions,
@@ -57,32 +77,33 @@ else
 	[ -z "$cache_dir" ] && cache_dir="$HOME"/.cache
 fi
 
-# ensure single instance for mutating operations
-ensure_single_instance() {
-	[ -e /tmp/lock.upm ] && {
-		# ask user if she wants to remove the lock, and exit if not
-		exit
-	}
-	trap "trap - EXIT; rm /tmp/lock.upm" EXIT INT TERM QUIT HUP PIPE
-	touch /tmp/lock.upm
-}
-
 upm_download() {
-	ensure_single_instance
 	# download source packages into "$cache_dir"/upm/pkgs-src/<pkg-name>/
 	# download built packages into  "$cache_dir"/upm/pkgs-built/<pkg-name>/
 }
 
 upm_build() {
-	ensure_single_instance
 	# search for ".upm" in "$project_dir"
 	# the first one found, plus those sibling directories containing a .upm, are the packages to be built
 	
 	# if cbuild container duplicates package files, implement a container builder that hardlinks required files from host
 }
 
+upm_add() {
+	local gn_namespace=
+	local pkg_name=
+	
+	if [ -n "$2" ]; then
+		gn_namespace="$1"
+		pkg_name="$2"
+		
+		# if repo $gn_namespace is not added to apk, add it
+	else
+		pkg_name="$1"
+	fi
+}
+
 upm_del() {
-	ensure_single_instance
 	# if 'test "$(id -u)" = 0'
 	# exit if package_name is: acpid bash bluez chrony dash dbus dte eudev fwupd gnunet systemd-boot linux netman dinit
 	# 	upm tz util-linux
@@ -90,7 +111,6 @@ upm_del() {
 }
 
 upm_update() {
-	ensure_single_instance
 	apk update
 	apk upgrade
 	# if interactive, and fwupd has updates available, ask user whether to update firmware
@@ -104,8 +124,6 @@ upm_update() {
 }
 
 upm_autoupdate() {
-	ensure_single_instance
-	
 	# exit if system runiing time is less then 5 min
 	
 	[ -e /sys/class/power_supply/BAT0 ] &&

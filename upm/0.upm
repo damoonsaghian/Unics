@@ -1,4 +1,5 @@
-# deps: apk curl ssh (needed for "ssh-keygen" and publishing to hashbang) gnunet
+dep cports apk curl ssh gnunet
+# ssh is needed for "ssh-keygen" and publishing to hashbang
 
 # doas rule for upm
 
