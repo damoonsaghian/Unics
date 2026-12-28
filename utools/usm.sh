@@ -17,7 +17,7 @@ usage_error() {
 	exit 1
 }
 
-# if not run as root user use udisks
+# if not run as root use udisks
 # https://storaged.org/udisks/docs/ref-dbus.html
 
 device_name="$(basename "$2")"

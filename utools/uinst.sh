@@ -53,7 +53,7 @@ read -r answer
 #. "$script_dir"/install-mkfs.sh
 
 sfdisk --quiet --wipe always --label gpt "/dev/$target_device" <<-EOF
-size=260M, type=uefi
+size=500M, type=uefi
 ,
 EOF
 target_partitions="$(echo /sys/block/"$target_device"/"$target_device"* | sed -n "s/\/sys\/block\/$target_device\///pg")"

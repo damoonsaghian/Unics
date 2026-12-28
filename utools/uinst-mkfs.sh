@@ -167,6 +167,11 @@ modules="nvme,sd-mod,usb-storage,btrfs"
 [ -e /sys/module/vmd ] && modules="$modules,vmd"
 options="options cryptkey=EXEC=tpm-getkey cryptroot=UUID=$cryptroot_uuid cryptdm=rootfs\
  root=/dev/mapper/rootfs rootfstype=btrfs rootflags=rw,noatime modules=$modules quiet"
+# initramfs-tools:
+# cryptopts=target=rootfs,source=UUID=$cryptroot_uuid,keyscript=/pathto/tpm-getkey,luks
+# or use /etc/crypttab
+# set CRYPTSETUP=y in /etc/cryptsetup-initramfs/conf-hook
+# https://cryptsetup-team.pages.debian.net/cryptsetup/README.initramfs.html
 mkdir -p "$new_root"/boot/loader/entries
 printf "title Linux
 linux /efi/boot/vmlinuz
