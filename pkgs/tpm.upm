@@ -1,0 +1,6 @@
+# https://github.com/tpm2-software/tpm2-tools
+
+# tmp2-tss
+# --with-crypto=none
+
+# getkey.sh -> tpm-getkey
