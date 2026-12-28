@@ -17,7 +17,8 @@ body {
 </style>
 </head><body><a href='https://github.com/damoonsaghian/Unics'><h1>Unics</h1></a>
 <h2>1, Unics</h2><div><span>Unics (united core softwares) is an operating system, with a simple package manager and build system (UPM)
-</span></div><div><span>currently UPM just uses Chimera Linux to demonstrate a prototype
+</span></div><div><span>currently UPM just uses Chimera Linux to demonstrate a prototype of an atomic package manager,
+</span></div><div><span></span>	<span>plus a primitive build system
 </span></div><div><span>but eventually it will:
 </span></div><div><span>, install/publish package files (source and compiled) from/to GNUnet
 </span></div><div><span>, create sandboxed executables for packages installed from unofficial sources
@@ -41,7 +42,7 @@ body {
 </span></div><div><span>, packages (add, delete, update, create an installation media)
 </span></div><div><span>, backup (create, restore)
 </span></div><div><span>
-</span></div><div><span>UPM updates packages atomically; but to have a really fail'safe system, redundant units are necessary
+</span></div><div><span>but to have a really fail'safe system, redundant units are necessary
 </span></div><div><span>you can create a backup on a removable storage device
 </span></div><div><span>backups will be done using "BTRFS send", so they will be incremental and fast
 </span></div><div><span>the backup device is encrypted, and contains a backup of your home directory
@@ -52,6 +53,6 @@ body {
 </span></div><div><span>these systems will then form an F2F network using GNUnet, through which they will be synced to each other
 </span></div><div><span>
 </span></div><div><span>to install Unics from a Chimera Linux system, run:
-</span></div><div><span>; doas sh ./utools/uinst.sh
+</span></div><div><span>; sh ./upm/new.sh
 </span></div>
 </body></html>
