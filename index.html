@@ -16,13 +16,11 @@ body {
 }
 </style>
 </head><body><a href='https://github.com/damoonsaghian/Unics'><h1>Unics</h1></a>
-<h2>1, Unics</h2><div><span>Unics (united core softwares) is an operating system based on Chimera Linux
-</span></div><div><span>its package manager and build system is UPM (Unics package manager)
-</span></div><div><span>UPM is based on "apk" and "cbuild" from Chimera Linux, and adds a few things like:
-</span></div><div><span>, atomic updates
-</span></div><div><span>, no need for root password
-</span></div><div><span>, installing/publishing packages from/to GNUnet
-</span></div><div><span>, sandbox for executables in packages installed from unofficial sources
+<h2>1, Unics</h2><div><span>Unics (united core softwares) is an operating system, with a simple package manager and build system (UPM)
+</span></div><div><span>currently UPM just uses Chimera Linux to demonstrate a prototype
+</span></div><div><span>but eventually it will:
+</span></div><div><span>, install/publish package files (source and compiled) from/to GNUnet
+</span></div><div><span>, create sandboxed executables for packages installed from unofficial sources
 </span></div><div><span>
 </span></div><div><span>the graphical shell of Unics is Ushell, which provides a main panel and a status bar
 </span></div><div><span>the main panel can be toggled by pressing "alt space" or "super" ("mod2 mod1"), showing all available applications
@@ -43,7 +41,7 @@ body {
 </span></div><div><span>, packages (add, delete, update, create an installation media)
 </span></div><div><span>, backup (create, restore)
 </span></div><div><span>
-</span></div><div><span>to have a really fail'safe system, redundant units are necessary
+</span></div><div><span>UPM updates packages atomically; but to have a really fail'safe system, redundant units are necessary
 </span></div><div><span>you can create a backup on a removable storage device
 </span></div><div><span>backups will be done using "BTRFS send", so they will be incremental and fast
 </span></div><div><span>the backup device is encrypted, and contains a backup of your home directory
