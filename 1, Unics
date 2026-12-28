@@ -1,10 +1,8 @@
-Unics (united core softwares) is an operating system based on Chimera Linux
-its package manager and build system is UPM (Unics package manager)
-UPM is based on "apk" and "cbuild" from Chimera Linux, and adds a few things like:
-, atomic updates
-, no need for root password
-, installing/publishing packages from/to GNUnet
-, sandbox for executables in packages installed from unofficial sources
+Unics (united core softwares) is an operating system, with a simple package manager and build system (UPM)
+currently UPM just uses Chimera Linux to demonstrate a prototype
+but eventually it will:
+, install/publish package files (source and compiled) from/to GNUnet
+, create sandboxed executables for packages installed from unofficial sources
 
 the graphical shell of Unics is Ushell, which provides a main panel and a status bar
 the main panel can be toggled by pressing "alt space" or "super" ("mod2 mod1"), showing all available applications
@@ -25,7 +23,7 @@ the first item in the main panel is "system" where user can control:
 , packages (add, delete, update, create an installation media)
 , backup (create, restore)
 
-to have a really fail'safe system, redundant units are necessary
+UPM updates packages atomically; but to have a really fail'safe system, redundant units are necessary
 you can create a backup on a removable storage device
 backups will be done using "BTRFS send", so they will be incremental and fast
 the backup device is encrypted, and contains a backup of your home directory
