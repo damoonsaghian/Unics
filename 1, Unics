@@ -1,5 +1,6 @@
 Unics (united core softwares) is an operating system, with a simple package manager and build system (UPM)
-currently UPM just uses Chimera Linux to demonstrate a prototype
+currently UPM just uses Chimera Linux to demonstrate a prototype of an atomic package manager,
+	plus a primitive build system
 but eventually it will:
 , install/publish package files (source and compiled) from/to GNUnet
 , create sandboxed executables for packages installed from unofficial sources
@@ -23,7 +24,7 @@ the first item in the main panel is "system" where user can control:
 , packages (add, delete, update, create an installation media)
 , backup (create, restore)
 
-UPM updates packages atomically; but to have a really fail'safe system, redundant units are necessary
+but to have a really fail'safe system, redundant units are necessary
 you can create a backup on a removable storage device
 backups will be done using "BTRFS send", so they will be incremental and fast
 the backup device is encrypted, and contains a backup of your home directory
@@ -34,4 +35,4 @@ this backup can easily be restored on a new system
 these systems will then form an F2F network using GNUnet, through which they will be synced to each other
 
 to install Unics from a Chimera Linux system, run:
-; doas sh ./utools/uinst.sh
+; sh ./upm/new.sh
