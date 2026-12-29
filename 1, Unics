@@ -1,7 +1,7 @@
 Unics (united core softwares) is an operating system, with a simple package manager and build system (UPM)
-currently UPM just uses Chimera Linux to demonstrate a prototype of an atomic package manager,
-	plus a primitive build system
+currently UPM just uses Chimera Linux to demonstrate a prototype of an atomic package manager
 but eventually it will:
+, implement a simple build system
 , install/publish package files (source and compiled) from/to GNUnet
 , create sandboxed executables for packages installed from unofficial sources
 
