@@ -67,6 +67,8 @@ target_partition2="$(echo "$target_partitions" | cut -d " " -f2)"
 mkfs.vfat -F 32 /dev/"$target_partition1"
 mkfs.btrfs -f /dev/"$target_partition2"
 
+# chimera-bootstrap
+
 # to prevent tampering, encrypt the root partition
 # the key is provided by TPM only when the signatures of the bootloader, kernel and initramfs are valid
 # bootup.sh
@@ -90,7 +92,7 @@ x86*)
 esac
 
 chimera-bootstrap "$new_root" systemd-boot $ucode_pkg linux-stable base-full-kernel base-full-firmware \
-	base-full-core chrony nyagetty util-linux-dmesg util-linux-zramctl \
+	base-full-core chrony cronie nyagetty util-linux-dmesg util-linux-zramctl \
 	util-linux-fdisk util-linux-fstrim util-linux-mkfs btrfs-progs dosfstools exfatprogs \
 	bluez networkmanager modemmanager iputils dnsmasq geoclue geocode-glib libgweather iio-sensor-proxy-meta \
 	base-full-session pipewire bash-completion less nano opendoas fwupd \
@@ -154,19 +156,13 @@ chimera-chroot "$new_root" dinitctl enable zram-swap
 
 chimera-chroot "$new_root" dinitctl enable networkmanager
 chimera-chroot "$new_root" dinitctl enable bluetoothd
+chimera-chroot "$new_root" dinitctl enable crond
 
 echo -n '[main]
 auth-polkit=false
 ' > "$new_root"/etc/NetworkManager/conf.d/any-user.conf
 
 ln -s /usr/bin/doas "$new_root"/usr/local/bin/sudo
-
-# upm wrapper around apk
-cat <<-'EOF' > "$new_root"/usr/local/bin/upm
-EOF
-chmod +x "$new_root"/usr/local/bin/upm
-echo 'permit nopass nu cmd /usr/local/bin/upm' > "$new_root"/etc/doas.d/upm.conf
-# cronie for auto update
 
 echo; echo "set root password"
 while ! chimera-chroot "$new_root" passwd; do
@@ -220,13 +216,41 @@ default=wlr;gnome;gtk
 org.freedesktop.impl.portal.Inhibit=none
 " > "$new_root"/usr/local/share/xdg-desktop-portal/sway-portals.conf
 
-# if "$0" is upm, just install ushell and uni and skip to the message at the end
+#######
+# upm #
+#######
 
-script_dir="$(dirname "$(readlink -f "$0")")"
+cp "$script_dir" /usr/local/etc/upm
+
+echo '#!/usr/bin/env sh
+if [ "$(id -u)" = 0 ]; then
+	usr/bin/sh /usr/local/etc/upm/1.sh "$@"
+else
+	case "$1" in
+	add|del|update|new|newlive) doas /usr/local/bin/upm "$@" ;;
+	*) /usr/bin/sh /usr/local/etc/upm/1.sh "$@" ;;
+	esac
+fi
+' > "$new_root"/usr/local/bin/upm
+chmod +x "$new_root"/usr/local/bin/upm
+echo 'permit nopass nu cmd /usr/local/bin/upm' > "$new_root"/etc/doas.d/upm.conf
+
+echo '#!/usr/bin/env sh
+upm autoupdate
+' > "$new_root"/etc/cron.daily/upm-autoupdate
+chmod +x "$new_root"/etc/cron.daily/upm-autoupdate
+
+##########
+# ushell #
+##########
 
 cp -r "$script_dir"/ushell "$new_root"/usr/local/share/
 chmod +x "$new_root"/usr/local/share/ushell/0.sh
 ln -s /usr/local/share/ushell/0.sh "$new_root"/usr/local/bin/ushell
+
+#######
+# uni #
+#######
 
 cp -r "$script_dir"/uni "$new_root"/usr/local/share/
 chmod +x "$new_root"/usr/local/share/uni/usm.sh

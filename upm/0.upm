@@ -1,6 +1,4 @@
-dep apk
-
-# gnunet
+dep $gnns apk gnunet
 
 # doas rule for upm
 

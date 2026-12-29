@@ -2,89 +2,14 @@
 set -e
 script_dir="$(dirname "$(readlink -f "$0")")"
 
-# upm add <pkg-name> ...: apk add <pkg-name> ...
-# upm add <dir-path> <pkg-name> ...
-# upm add <gnunet-namespace> <pkg-name>: if no binary is available, download source and build it
-
-# cd <pkg-dir>
-
-# $gnns: <pkg-dir>/../.gnunet (if empty set $gnns to <pkg-dir>)
-# package name: <pkg-name>/0.upm or <pkg-name>.upm
-# package version: cat .data/pkg | head -n 1
-# package decription: cat .data/pkg | head -n 2
-# license: cat .data/license | head -n 1
-
 # inhibit suspend/shutdown during operations
 # https://systemd.io/INHIBITOR_LOCKS/
-# 
+
 # notifications: error, update process, update finished
 
 # atomic updates
 # create a BTRFS subvolume for new /usr
 # create a new sdboot entry file with new kernel and initramfs and usrflags=
-
-# before updating a package, remove its files
-# if during the installation of a package, it encounters a file that already exists, exit with error
-
-# <gnunet-namespace>/projects/
-# <gnunet-namespace>/unics-packages/
-# <gnunet-namespace>/unics-packages/<pkg-name>/src/
-# <gnunet-namespace>/unics-packages/<pkg-name>/<arch>/ (arch: riscv64, aarch64, x86_64, or any)
-
-# for packages from unofficial sources create sandboxed executable using bubblewrap
-# https://wiki.archlinux.org/title/Bubblewrap
-# https://bxt.rs/blog/easy-sandboxing-on-linux-with-bubblewrap/
-# https://sloonz.github.io/posts/sandboxing-2/
-
-# if upm is not run as root,the executable files wil be run using helper scripts which:
-# use bwrap
-# update the package daily
-
-# clang cross'compilation
-# bootstraping and cross compilation
-# https://www.linuxfromscratch.org/lfs/view/stable/
-# https://t2sde.org/handbook/html/index.html
-# https://buildroot.org/downloads/manual/manual.html
-# https://github.com/glasnostlinux/glasnost
-# https://github.com/iglunix
-# https://github.com/oasislinux/oasis
-# https://mcilloni.ovh/2021/02/09/cxx-cross-clang/
-# https://libcxx.llvm.org/
-
-# reproducible builds
-# during building, a .bdep file will be created that contains all the build dependencies and their versions,
-# 	in the order mentioned in the .upm file
-# this file can be used to reproduce the build
-# the built files then will be compared (using the CHK of files in gnunet),
-# 	and if there is any incompatabilities, the user will be notified
-# use gnunet-directory to get CHK of the files in official gnunet namespace
-# use gnunet-publish --simulate-only to obtain the CHK of built files
-# https://stagex.tools/
-
-[ -z "$ARCH" ] && ARCH="$(uname --machine)"
-
-# upm run as normal user
-if [ "$(id -u)" = 0 ]; then
-	dinit_dir=/usr/share/dinit # system services
-	dbus_dir=/usr/share/dbus-1 # dbus interfaces and services
-	apps_dir=/usr/share/applications
-	cmd_dir=/usr/bin
-	state_dir=/var/lib
-	cache_dir=/var/cache
-else
-	data_dir="$XDG_DATA_HOME"
-	[ -z "$data_dir" ] && data_dir="$HOME"/.local/share
-	dbus_dir="$data_dir"/dbus-1
-	apps_dir="$data_dir"/applications
-
-	cmd_dir="$HOME"/.local/bin
-	
-	state_dir="$XDG_STATE_HOME"
-	[ -z "$state_dir" ] && state_dir="$HOME"/.local/state
-	cache_dir="$XDG_CACHE_HOME"
-	[ -z "$cache_dir" ] && cache_dir="$HOME"/.cache
-fi
-mkdir -p "$cmd_dir" "$dinit_dir" "$dbus_dir" "$apps_dir" "$state_dir" "$cache_dir"
 
 # ensure single instance for mutating operations
 ensure_single_instance() {
@@ -97,6 +22,17 @@ ensure_single_instance() {
 }
 
 upm_download() {
+	if [ "$(id -u)" = 0 ]; then
+		state_dir=/var/lib
+		cache_dir=/var/cache
+	else
+		state_dir="$XDG_STATE_HOME"
+		[ -z "$state_dir" ] && state_dir="$HOME"/.local/state
+		cache_dir="$XDG_CACHE_HOME"
+		[ -z "$cache_dir" ] && cache_dir="$HOME"/.cache
+	fi
+	mkdir -p "$state_dir" "$cache_dir"
+	
 	# download source packages into "$cache_dir"/upm/packages/src/<gnunet-namesapce>/<pkg-name>/
 	# download built packages into  "$cache_dir"/upm/packages/<arch>/<gnunet-namesapce>/<pkg-name>/
 	
@@ -119,6 +55,40 @@ upm_build() {
 }
 
 upm_add() {
+	if [ "$(id -u)" = 0 ]; then
+		dinit_dir=/usr/share/dinit # system services
+		dbus_dir=/usr/share/dbus-1 # dbus interfaces and services
+		apps_dir=/usr/share/applications
+		cmd_dir=/usr/bin
+		state_dir=/var/lib
+		cache_dir=/var/cache
+	else
+		data_dir="$XDG_DATA_HOME"
+		[ -z "$data_dir" ] && data_dir="$HOME"/.local/share
+		dbus_dir="$data_dir"/dbus-1
+		apps_dir="$data_dir"/applications
+
+		cmd_dir="$HOME"/.local/bin
+		
+		state_dir="$XDG_STATE_HOME"
+		[ -z "$state_dir" ] && state_dir="$HOME"/.local/state
+		cache_dir="$XDG_CACHE_HOME"
+		[ -z "$cache_dir" ] && cache_dir="$HOME"/.cache
+	fi
+	mkdir -p "$cmd_dir" "$dinit_dir" "$dbus_dir" "$apps_dir" "$state_dir" "$cache_dir"
+
+	# if no binary is available, download source and build it
+	
+	# if during the installation of a package, it encounters a file that already exists, exit with error
+	
+	# if upm is not run as root, the executable files wil be run using helper scripts which:
+	# update the package daily
+	
+	# for packages from unofficial sources create sandboxed executable using bubblewrap
+	# https://wiki.archlinux.org/title/Bubblewrap
+	# https://bxt.rs/blog/easy-sandboxing-on-linux-with-bubblewrap/
+	# https://sloonz.github.io/posts/sandboxing-2/
+	
 	local gn_namespace=
 	local pkg_name=
 	
@@ -138,6 +108,8 @@ upm_del() {
 }
 
 upm_update() {
+	# before updating a package, remove its files
+	
 	apk update
 	apk upgrade
 	# if interactive, and fwupd has updates available, ask user whether to update firmware
@@ -183,6 +155,11 @@ upm_list() {
 }
 
 upm_publish() {
+	# <gnunet-namespace>/projects/
+	# <gnunet-namespace>/packages/
+	# <gnunet-namespace>/packages/<pkg-name>/src/
+	# <gnunet-namespace>/packages/<pkg-name>/<arch>/ (arch: riscv64, aarch64, x86_64, or any)
+	
 	# keep two versions in repo
 	
 	# <pkg-name>-<version>
@@ -199,7 +176,18 @@ upm_publish() {
 # upm will search for upm files in the project directory and the first level of sub'directories
 
 case $1 in
-add) apk add $2 ;;
+add)
+	if [ "$2" = -apk ]; then
+		shift 2
+		apk add "$@"
+	else
+		gn_namespace="$2"
+		shift 2
+		for pkg in "$@"; do
+			upm_add "$gn_namespace" "$pkg"
+		done
+	fi
+	;;
 del) apk del $2 ;;
 update)	upm_update ;;
 find) apk search $2 ;;
@@ -208,13 +196,12 @@ newlive) ;;
 *)
 	echo "usage guide:"
 	echo "	upm build [<project-path>]"
-	echo "	upm build [<gnunet-namespace>] <package-name>"
 	echo "	upm add [<gnunet-namespace>] <package-name>"
 	echo "	upm del [<gnunet-namespace>] <package-name>"
 	echo "	upm update"
 	echo "	upm find"
 	echo "	upm findapp"
-	echo "	upm mkinst [<device-name>] [x86_64|aarch64|riscv64]"
+	echo "	upm new [<device-name>] [x86_64|aarch64|riscv64]"
 	echo "	upm publish"
 	;;
 esac
@@ -234,10 +221,6 @@ if [ "$1" = build ]; then
 	else
 		upmb "$2" "$3"
 	fi
-elif [ "$1" = import ]; then
-	upm_import "$2" "$3"
-elif [ "$1" = install ]; then
-		upm_install "$2" "$3"
 elif [ "$1" = remove ]; then
 	gn_namespace="$2"
 	pkg_name="$3"

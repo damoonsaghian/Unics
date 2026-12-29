@@ -1,3 +1,16 @@
+if [ "$(id -u)" = 0 ]; then
+	state_dir=/var/lib
+	cache_dir=/var/cache
+else
+	state_dir="$XDG_STATE_HOME"
+	[ -z "$state_dir" ] && state_dir="$HOME"/.local/state
+	cache_dir="$XDG_CACHE_HOME"
+	[ -z "$cache_dir" ] && cache_dir="$HOME"/.cache
+fi
+mkdir -p "$state_dir" "$cache_dir"
+
+[ -z "$ARCH" ] && ARCH="$(uname --machine)"
+
 # this function can be used in .upm scripts to clone a tag branch from a git repository
 gitag_clone() {
 	# https://www.programming-books.io/essential/git/
@@ -18,13 +31,37 @@ gitag_clone() {
 	# if a gpg key is given, download and build gpg package
 }
 
-dep() {
-	# if $1 is not a gnunet namspace nor a file path: apk add $@
-}
+dep() {}
 
 bdep() {}
 
+# package name: <pkg-name>/0.upm or <pkg-name>.upm
+# package version: cat .data/pkg | head -n 1
+# package decription: cat .data/pkg | head -n 2
+# license: cat .data/license | head -n 1
+
 # in .upm scripts after the build is done you can run tests
 # [ "$(id -u)" = 0 ] || run_tests
+
+# clang cross'compilation
+# bootstraping and cross compilation
+# https://www.linuxfromscratch.org/lfs/view/stable/
+# https://t2sde.org/handbook/html/index.html
+# https://buildroot.org/downloads/manual/manual.html
+# https://github.com/glasnostlinux/glasnost
+# https://github.com/iglunix
+# https://github.com/oasislinux/oasis
+# https://mcilloni.ovh/2021/02/09/cxx-cross-clang/
+# https://libcxx.llvm.org/
+
+# reproducible builds
+# during building, a .bdep file will be created that contains all the build dependencies and their versions,
+# 	in the order mentioned in the .upm file
+# this file can be used to reproduce the build
+# the built files then will be compared (using the CHK of files in gnunet),
+# 	and if there is any incompatabilities, the user will be notified
+# use gnunet-directory to get CHK of the files in official gnunet namespace
+# use gnunet-publish --simulate-only to obtain the CHK of built files
+# https://stagex.tools/
 
 . "$1"
