@@ -35,4 +35,4 @@ this backup can easily be restored on a new system
 these systems will then form an F2F network using GNUnet, through which they will be synced to each other
 
 to install Unics from a Chimera Linux system, run:
-; sh ./upm/new.sh
+; doas sh ./upm/new.sh
