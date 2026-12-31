@@ -11,6 +11,14 @@ mkdir -p "$state_dir" "$cache_dir"
 
 [ -z "$ARCH" ] && ARCH="$(uname --machine)"
 
+# ensure single instance for each package
+[ -e "$build_dir"/upm-lock ] && {
+	# ask user if she wants to remove the lock, and exit if not
+	exit
+}
+trap "trap - EXIT; rm '$build_dir'/upm-lock" EXIT INT TERM QUIT HUP PIPE
+touch "$build_dir"/upm-lock
+
 # this function can be used in .upm scripts to clone a tag branch from a git repository
 gitag_clone() {
 	# https://www.programming-books.io/essential/git/
@@ -34,6 +42,10 @@ gitag_clone() {
 dep() {}
 
 bdep() {}
+
+# a package is made of the content of a directory containg a 0.upm file
+# or a <pkg-name>.upm file and all its sibling files and directories named <pkg-name> or <pkg-name>.*
+# upm will search for upm files in the project directory and the first level of sub'directories
 
 # package name: <pkg-name>/0.upm or <pkg-name>.upm
 # package version: cat .data/pkg | head -n 1

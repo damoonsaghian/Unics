@@ -162,6 +162,16 @@ echo -n '[main]
 auth-polkit=false
 ' > "$new_root"/etc/NetworkManager/conf.d/any-user.conf
 
+cp "$script_dir" /usr/local/etc/upm
+chmod +x "$new_root"/usr/local/etc/upm/1.sh
+ln -s /usr/local/etc/upm/1.sh "$new_root"/usr/local/bin/upm
+echo 'permit nopass nu cmd /usr/local/bin/upm' > "$new_root"/etc/doas.d/upm.conf
+
+echo '#!/usr/bin/env sh
+upm autoupdate
+' > "$new_root"/etc/cron.daily/upm-autoupdate
+chmod +x "$new_root"/etc/cron.daily/upm-autoupdate
+
 ln -s /usr/bin/doas "$new_root"/usr/local/bin/sudo
 
 echo; echo "set root password"
@@ -216,41 +226,9 @@ default=wlr;gnome;gtk
 org.freedesktop.impl.portal.Inhibit=none
 " > "$new_root"/usr/local/share/xdg-desktop-portal/sway-portals.conf
 
-#######
-# upm #
-#######
-
-cp "$script_dir" /usr/local/etc/upm
-
-echo '#!/usr/bin/env sh
-if [ "$(id -u)" = 0 ]; then
-	usr/bin/sh /usr/local/etc/upm/1.sh "$@"
-else
-	case "$1" in
-	add|del|update|new|newlive) doas /usr/local/bin/upm "$@" ;;
-	*) /usr/bin/sh /usr/local/etc/upm/1.sh "$@" ;;
-	esac
-fi
-' > "$new_root"/usr/local/bin/upm
-chmod +x "$new_root"/usr/local/bin/upm
-echo 'permit nopass nu cmd /usr/local/bin/upm' > "$new_root"/etc/doas.d/upm.conf
-
-echo '#!/usr/bin/env sh
-upm autoupdate
-' > "$new_root"/etc/cron.daily/upm-autoupdate
-chmod +x "$new_root"/etc/cron.daily/upm-autoupdate
-
-##########
-# ushell #
-##########
-
 cp -r "$script_dir"/ushell "$new_root"/usr/local/share/
 chmod +x "$new_root"/usr/local/share/ushell/0.sh
 ln -s /usr/local/share/ushell/0.sh "$new_root"/usr/local/bin/ushell
-
-#######
-# uni #
-#######
 
 cp -r "$script_dir"/uni "$new_root"/usr/local/share/
 chmod +x "$new_root"/usr/local/share/uni/usm.sh
